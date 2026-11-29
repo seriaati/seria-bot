@@ -82,19 +82,18 @@ class ApproveButton(ui.DynamicItem[Button], template=r"claim:approve:(?P<user_id
 
     async def approve(self, i: Interaction) -> None:
         await i.response.defer()
+        await add_extra_sponsor(self.user_id)
 
         guild = i.client.get_guild(SETTINGS.guild_id)
-        assert guild is not None
-        try:
-            member = await guild.fetch_member(self.user_id)
-        except discord.NotFound:
-            await add_extra_sponsor(self.user_id)
-            status = "✅ Approved (added via API)"
-        else:
-            await member.add_roles(
-                discord.Object(SETTINGS.sponsor_role_id), reason="Sponsor claim approved"
-            )
-            status = "✅ Approved (role granted)"
+        if guild is not None:
+            try:
+                member = await guild.fetch_member(self.user_id)
+            except discord.NotFound:
+                pass
+            else:
+                await member.add_roles(
+                    discord.Object(SETTINGS.sponsor_role_id), reason="Sponsor claim approved"
+                )
 
         owner = await get_owner(i.client)
         embed = DefaultEmbed(
@@ -104,6 +103,7 @@ class ApproveButton(ui.DynamicItem[Button], template=r"claim:approve:(?P<user_id
                 f"If they don't, please contact [@{owner.name}](https://discord.com/users/{owner.id}) on Discord."
             ),
         )
+        status = "✅ Approved"
         await resolve_claim(i, self.user_id, embed, status)
 
 
