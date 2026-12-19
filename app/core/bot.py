@@ -5,6 +5,7 @@ from discord.ext import commands
 from loguru import logger
 
 from app.core.command_tree import CommandTree
+from app.core.i18n import Translator
 
 
 class MyBot(commands.Bot):
@@ -32,4 +33,5 @@ class MyBot(commands.Bot):
         await self.load_extension("jishaku")
 
     async def setup_hook(self) -> None:
+        await self.tree.set_translator(Translator())
         await self._load_cogs()
